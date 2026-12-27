@@ -1,0 +1,24 @@
+# SENS.LAB 独立端口 (8443) 安全部署配置，不占用 443 端口
+# 访问地址：https://104-168-255-126.sslip.io:8443
+
+104-168-255-126.sslip.io:8443 {
+    root * /var/www/fps-sens-lab
+    encode zstd gzip
+    file_server
+
+    @hidden path */.*
+    respond @hidden 403
+
+    @unsafeMethod not method GET HEAD
+    respond @unsafeMethod 405
+
+    header {
+        -Server
+        Strict-Transport-Security "max-age=31536000"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "fullscreen=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+    }
+}

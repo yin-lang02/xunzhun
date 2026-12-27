@@ -1,0 +1,26 @@
+# SENS.LAB 极简自动 HTTPS Caddy 配置（自动申请与续签 Let's Encrypt 证书）
+# 用法：替换 your-domain.com 后保存为 /etc/caddy/Caddyfile，执行 systemctl reload caddy
+
+your-domain.com {
+    root * /var/www/fps-sens-lab
+    encode zstd gzip
+    file_server
+
+    # 禁止访问隐藏文件
+    @hidden path .* */.*
+    respond @hidden 403
+
+    # 仅允许 GET 和 HEAD 静态访问
+    @unsafeMethod not method GET HEAD
+    respond @unsafeMethod 405
+
+    header {
+        -Server
+        Strict-Transport-Security "max-age=63072000; includeSubDomains; preload"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        Permissions-Policy "fullscreen=(self), camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+        Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none';"
+    }
+}

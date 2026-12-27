@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://yin-lang02.github.io/xunzhun/sitemap.xml

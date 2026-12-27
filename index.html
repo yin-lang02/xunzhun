@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XUNZHUN 寻准 // FPS 游戏个人灵敏度测试与 3D 靶场</title>
+  <meta name="description" content="XUNZHUN（寻准）是一款免费的在线 FPS 灵敏度测试与 3D 第一人称靶场工具，支持 Valorant 无畏契约、CS2、Apex Legends、守望先锋2 等主流游戏。只需选择 DPI，通过 3D 靶场实战感受并增减调整，结合多轮数据分析为你计算最适合的个人灵敏度推荐区间。" />
+  <meta name="keywords" content="XUNZHUN,寻准,FPS灵敏度测试,鼠标灵敏度测试,无畏契约灵敏度,Valorant灵敏度,CS2灵敏度,Apex灵敏度,3D练枪靶场,灵敏度换算,cm/360,eDPI计算" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="XUNZHUN 寻准 // 一步步找到你的 FPS 最佳灵敏度" />
+  <meta property="og:description" content="免费在线 3D 第一人称靶场寻敏工具，支持无畏契约、CS2、Apex、OW2，多轮实测数据分析给出你的个人灵敏度推荐区间。" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "XUNZHUN 寻准",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web",
+    "description": "在线 FPS 游戏个人灵敏度测试与 3D 第一人称靶场，支持多轮数据分析与跨游戏灵敏度换算。",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "XUNZHUN 寻准如何测试并找到适合自己的 FPS 鼠标灵敏度？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "选择常玩的 FPS 游戏和鼠标 DPI 后，系统自动匹配适中起始灵敏度。通过 3D 第一人称靶场实测拉枪与跟枪手感，每轮结束后选择偏快（减小）或偏慢（增大），利用自适应二分收敛与多轮命中率、爆头率及过冲/欠冲回归分析，最终输出个人最佳灵敏度及推荐微调区间。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "什么是 cm/360 和 eDPI？如何在无畏契约、CS2、Apex 之间换算灵敏度？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "eDPI = 鼠标 DPI × 游戏内灵敏度，用于同游戏内比较；cm/360 是鼠标在桌面水平移动完成一次 360 度转身所需的物理厘米数。由于不同 FPS 游戏引擎的 Yaw 转角系数不同（如无畏契约 0.07、CS2/Apex 0.022、守望先锋2 0.0066），保持相同的 cm/360 即可在不同游戏间无损继承肌肉记忆。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "为什么推荐的是灵敏度区间而不是单一固定数值？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "玩家在不同对局状态和瞄准场景下存在细微波动。推荐区间的下沿更适合远距离架点、爆头线微调与急停控枪；区间上沿更适合近战转身与高速横移跟枪。只要保持在个人黄金区间内微调，肌肉记忆完全相通。"
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "网页 3D 靶场测试灵敏度准确吗？需要注意什么鼠标设置？",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "靶场采用 Three.js 真实 3D 透视投影，按目标游戏的水平 FOV 与真实 Yaw 转角公式 1:1 映射鼠标原始位移。为了保证与游戏内手感完全一致，建议在 Windows 鼠标设置中关闭「提高指针精确度」（即关闭系统鼠标加速）。"
+        }
+      }
+    ]
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="bg-glow bg-glow-1" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-2" aria-hidden="true"></div>
+
+  <!-- 极简顶栏：仅保留品牌与当前步骤进度 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHomeBtn" title="返回第一步重新开始">
+        <div class="brand-dot"></div>
+        <span class="brand-name">XUN<span class="accent">ZHUN</span></span>
+      </div>
+
+      <ol class="wizard-steps" id="wizardStepsBar" aria-label="测试步骤">
+        <li class="w-step active" data-step="1"><span class="w-num">1</span>选择 DPI</li>
+        <li class="w-line"></li>
+        <li class="w-step" data-step="2"><span class="w-num">2</span>3D 靶场感受</li>
+        <li class="w-line"></li>
+        <li class="w-step" data-step="3"><span class="w-num">3</span>选择增大/减小</li>
+        <li class="w-line"></li>
+        <li class="w-step" data-step="4"><span class="w-num">4</span>推荐灵敏度区间</li>
+      </ol>
+
+      <div class="top-meta">
+        <span id="topMetaText" class="mono muted">DPI 800</span>
+        <button type="button" id="topExitFsBtn" class="icon-btn hidden" title="退出全屏模式">退出全屏</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wizard-main">
+    <!-- ==================== STEP 1: 选择游戏与鼠标 DPI ==================== -->
+    <section id="step-1" class="step-screen active" aria-labelledby="step1Title">
+      <div class="step-card step1-card">
+        <div class="step-tag">STEP 01 · 基础设置</div>
+        <h1 id="step1Title">先选择你的鼠标 DPI 与常玩游戏</h1>
+        <p class="step-subtitle">系统会自动为你匹配一个<strong>大众适中的起始灵敏度</strong>，接下来只需在 3D 靶场里开几枪感受快慢即可。</p>
+
+        <!-- 1. 选游戏 -->
+        <div class="form-block">
+          <label class="block-label">你主要玩哪款 FPS 游戏？</label>
+          <div class="game-pills" id="gamePills"></div>
+        </div>
+
+        <!-- 2. 选鼠标 DPI -->
+        <div class="form-block">
+          <label class="block-label" for="dpiInput">你的鼠标 DPI 是多少？</label>
+          <div class="dpi-selector-row">
+            <div class="dpi-cards" id="dpiCards">
+              <button type="button" class="dpi-card" data-dpi="400">
+                <strong class="mono">400</strong>
+                <span>低 DPI 经典</span>
+              </button>
+              <button type="button" class="dpi-card active" data-dpi="800">
+                <strong class="mono">800</strong>
+                <span>最主流推荐</span>
+              </button>
+              <button type="button" class="dpi-card" data-dpi="1600">
+                <strong class="mono">1600</strong>
+                <span>高响应精细</span>
+              </button>
+              <button type="button" class="dpi-card" data-dpi="3200">
+                <strong class="mono">3200</strong>
+                <span>超高 DPI</span>
+              </button>
+            </div>
+            <div class="dpi-custom-box">
+              <span>自定义</span>
+              <input id="dpiInput" type="number" min="100" max="25600" step="50" value="800" class="input-clean mono" />
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 适中灵敏度与单轮感受时间预览 (可展开微调，默认极简免操心) -->
+        <div class="moderate-preview-box">
+          <div class="mod-left">
+            <span class="mod-label">系统匹配的适中起始灵敏度</span>
+            <div class="mod-val-row">
+              <input id="startSensInput" type="number" step="0.005" min="0.01" max="100" value="0.400" class="sens-inline-input mono" title="可手动微调起始值" />
+              <span id="startCmHint" class="mono muted">(约 41.0 cm/360° · 均衡舒适起点)</span>
+            </div>
+          </div>
+          <div class="mod-right">
+            <span class="mod-label">每轮感受时长</span>
+            <div class="dur-pills" id="durationPills">
+              <button type="button" class="dur-pill" data-dur="15">15秒</button>
+              <button type="button" class="dur-pill active" data-dur="20">20秒 (推荐)</button>
+              <button type="button" class="dur-pill" data-dur="30">30秒</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-footer-cta">
+          <button type="button" id="goStep2Btn" class="btn-hero">
+            进入 3D 靶场感受灵敏度
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+
+        <!-- 折叠科普与常见问题区（不破坏极简首屏，同时提升搜索引擎关键词收录与理解） -->
+        <details class="seo-faq-drawer">
+          <summary>
+            <span>📖 寻敏原理与常见问题：什么是 cm/360、eDPI 与灵敏度推荐区间？</span>
+            <span class="faq-chevron">展开</span>
+          </summary>
+          <div class="seo-faq-grid">
+            <article class="faq-item">
+              <h3>1. XUNZHUN 寻准是怎么帮我找到合适灵敏度的？</h3>
+              <p>相比凭感觉瞎调，XUNZHUN 先根据你的 <strong>鼠标 DPI</strong> 与游戏节奏给出大众适中的黄金起点，让你在 <strong>WebGL 3D 第一人称靶场</strong> 中实地体验拉枪定位与横移跟枪；每轮结束后只需选择“太快减小”或“太慢增大”，算法会自动执行<strong>二分夹逼收敛</strong>并结合命中率、爆头率与拉枪过冲/欠冲数据，快速锁定你的个人最佳灵敏度。</p>
+            </article>
+            <article class="faq-item">
+              <h3>2. 什么是 cm/360 和 eDPI？如何跨游戏保持同一手感？</h3>
+              <p><strong>eDPI = 鼠标 DPI × 游戏内灵敏度</strong>，适合在同一款游戏里对比快慢；而 <strong>cm/360</strong> 代表鼠标在鼠标垫上平移多少厘米能在游戏内转身一整圈（360°）。由于 <strong>Valorant 无畏契约 (Yaw 0.07)</strong>、<strong>CS2 / Apex Legends (Yaw 0.022)</strong>、<strong>Overwatch 2 守望先锋2 (Yaw 0.0066)</strong> 底层系数不同，保持相同的 cm/360 就能在不同 FPS 游戏间无损换算肌肉记忆。</p>
+            </article>
+            <article class="faq-item">
+              <h3>3. 为什么最终给出的是“灵敏度推荐区间”？</h3>
+              <p>人的手腕与手臂状态每天会有轻微差异，且不同瞄准场景对速度偏好不同：<strong>推荐区间下沿</strong>制动更稳，适合 CS2 / 无畏契约远距离架点与爆头线微调；<strong>推荐区间上沿</strong>拖拽阻力更小，适合 Apex / OW2 高频转身与动态跟枪。在该黄金带宽内微调不会破坏肌肉记忆。</p>
+            </article>
+            <article class="faq-item">
+              <h3>4. 测试前需要改电脑鼠标设置吗？</h3>
+              <p>本 3D 靶场严格按所选游戏的 <strong>16:9 水平 FOV 焦距</strong> 与 <strong>Yaw 物理转角</strong> 1:1 映射鼠标原始位移。为了保证网页测试与进入游戏后的手感完全一致，建议先在 Windows 鼠标属性中<strong>取消勾选「提高指针精确度」</strong>（关闭系统鼠标加速），并在全屏状态下测试。</p>
+            </article>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 2: 3D 第一人称靶场实测感受 (默认满窗沉浸大视野) ==================== -->
+    <section id="step-2" class="step-screen step2-theater" aria-label="3D靶场测试">
+      <div class="arena-wrapper" id="arenaWrapper">
+        <!-- 沉浸式满窗 3D 画布舞台 -->
+        <div class="canvas-stage" id="canvasStage">
+          <canvas id="aimCanvas" width="1600" height="900"></canvas>
+          <canvas id="hudCanvas" width="1600" height="900" class="hud-overlay-canvas"></canvas>
+
+          <!-- 顶部悬浮极简控制栏 (不挤压画布高度) -->
+          <div class="arena-floating-topbar">
+            <div class="arena-round-info">
+              <span class="round-pill" id="arenaRoundBadge">第 1 轮测试</span>
+              <span class="sens-reading">灵敏度 <strong id="arenaCurrentSens" class="mono accent-cyan">0.400</strong></span>
+              <span id="arenaFreeTag" class="free-tag hidden">自由验证模式</span>
+            </div>
+
+            <!-- 居中倒计时与命中胶囊 -->
+            <div class="in-game-hud">
+              <div class="igh-box">
+                <span class="igh-label">倒计时</span>
+                <strong id="hudTime" class="mono">20.0s</strong>
+              </div>
+              <div class="igh-box">
+                <span class="igh-label">命中</span>
+                <strong id="hudAcc" class="mono">0%</strong>
+              </div>
+              <div class="igh-box">
+                <span class="igh-label">爆头</span>
+                <strong id="hudHs" class="mono accent-amber">0%</strong>
+              </div>
+            </div>
+
+            <div class="arena-quick-toggles">
+              <div class="mini-seg" id="arenaModeToggle" title="切换靶子动作">
+                <button type="button" class="m-btn active" data-mode="flick">定点连杀</button>
+                <button type="button" class="m-btn" data-mode="track">横移跟枪</button>
+              </div>
+              <div class="mini-seg" id="arenaGunToggle" title="切换持枪模型">
+                <button type="button" class="m-btn active" data-gun="rifle">步枪</button>
+                <button type="button" class="m-btn" data-gun="pistol">手枪</button>
+              </div>
+              <button type="button" id="arenaTheaterToggleBtn" class="icon-btn" title="切换满窗大视野 / 标准窗口 (快捷键 V)">🗖 窗口化</button>
+              <button type="button" id="arenaFullscreenBtn" class="icon-btn icon-btn-accent" title="切换系统全屏 (快捷键 F)">⛶ 全屏 [F]</button>
+              <button type="button" id="backToStep1Btn" class="icon-btn">← 改 DPI</button>
+              <button type="button" id="backToResultBtn" class="icon-btn hidden">← 返回报告</button>
+            </div>
+          </div>
+
+          <div class="fps-controls-hint" aria-hidden="true">
+            <span><kbd>左键</kbd> 射击</span>
+            <span><kbd>右键</kbd> 开镜</span>
+            <span><kbd>WASD</kbd> 走位急停</span>
+            <span><kbd>F</kbd> 全屏切换</span>
+            <span><kbd>ESC</kbd> 结束本轮</span>
+          </div>
+
+          <!-- 开测前极简点击引导遮罩 -->
+          <div id="arenaStartOverlay" class="arena-overlay">
+            <div class="start-prompt-card">
+              <div class="round-chip" id="promptRoundChip">第 1 轮 · 适中基准感受</div>
+              <h2 id="promptTitle">准备好感受 <span class="mono accent-cyan" id="promptSensText">0.400</span> 的手感了吗？</h2>
+              <p class="muted" id="promptDesc">在靶场里自然拉枪射击假人，不用刻意追求高分，重点体会准星跟不跟手、会不会甩过头。</p>
+
+              <div class="start-btn-row">
+                <button type="button" id="startRoundBtn" class="btn-hero">
+                  开始感受 <span class="key-tag">Space</span>
+                </button>
+                <button type="button" id="startFullscreenRoundBtn" class="btn-fullscreen-start">
+                  ⛶ 全屏并开始 <span class="key-tag">F</span>
+                </button>
+              </div>
+
+              <label class="auto-fs-toggle">
+                <input type="checkbox" id="autoFullscreenCheck" />
+                <span>每次开始测试时自动进入全屏（更接近真实游戏视野）</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 3: 测试完成 · 选择增大或减小 ==================== -->
+    <section id="step-3" class="step-screen" aria-labelledby="step3Title">
+      <div class="step-card step3-card">
+        <div class="step-tag" id="step3RoundTag">第 1 轮感受完成 · 共已测 1 轮</div>
+        <h2 id="step3Title">刚才 <span id="testedSensDisplay" class="mono accent-cyan">0.400</span> 的灵敏度感觉如何？</h2>
+
+        <!-- 本轮极简客观表现条 + 一句话智能诊断 -->
+        <div class="round-feedback-strip">
+          <div class="rf-metrics">
+            <div><span>命中/跟枪</span><strong id="rfAcc" class="mono">84%</strong></div>
+            <div><span>爆头率</span><strong id="rfHs" class="mono accent-amber">50%</strong></div>
+            <div><span>反应耗时</span><strong id="rfTtk" class="mono">420ms</strong></div>
+            <div><span>拉枪偏差</span><strong id="rfBias">均衡稳定</strong></div>
+          </div>
+          <div class="rf-ai-tip" id="rfAiTip">
+            💡 系统观察：刚才拉枪急停比较平稳，请优先根据你的手腕/手臂主观舒适度选择。
+          </div>
+        </div>
+
+        <!-- 核心三选一：减小 / 刚刚好 / 增大 (支持数字键 1 / 2 / 3 或方向键快捷选择) -->
+        <div class="decision-grid">
+          <button type="button" class="decision-card decision-lower" id="chooseDecreaseBtn">
+            <div class="dec-shortcut"><kbd>1</kbd> 或 <kbd>←</kbd></div>
+            <div class="dec-icon">🐢</div>
+            <div class="dec-title">太快了 · 减小灵敏度</div>
+            <p class="dec-desc">准星容易甩过头、微调发飘、控不住爆头线</p>
+            <div class="dec-next mono">下一轮试: <strong id="nextLowerPreview">0.312</strong> <span id="lowerStepPct">(-22%)</span></div>
+          </button>
+
+          <button type="button" class="decision-card decision-perfect" id="choosePerfectBtn">
+            <div class="dec-shortcut"><kbd>2</kbd> 或 <kbd>Enter</kbd></div>
+            <div class="dec-icon">🎯</div>
+            <div class="dec-title" id="perfectBtnTitle">手感正好 · 查看结果</div>
+            <p class="dec-desc" id="perfectBtnDesc">拉枪急停跟手，转弯与微调都很自然舒适</p>
+            <div class="dec-next mono accent-green" id="perfectNextHint">锁定并生成推荐区间 ✓</div>
+          </button>
+
+          <button type="button" class="decision-card decision-higher" id="chooseIncreaseBtn">
+            <div class="dec-shortcut"><kbd>3</kbd> 或 <kbd>→</kbd></div>
+            <div class="dec-icon">⚡</div>
+            <div class="dec-title">太慢了 · 增大灵敏度</div>
+            <p class="dec-desc">拉枪费劲跟不上目标、手臂拖拽感太重</p>
+            <div class="dec-next mono">下一轮试: <strong id="nextHigherPreview">0.488</strong> <span id="higherStepPct">(+22%)</span></div>
+          </button>
+        </div>
+
+        <!-- 微调步幅与重测辅助操作 -->
+        <div class="step3-sub-actions">
+          <div class="step-scale-toggle">
+            <span class="muted">调整幅度：</span>
+            <button type="button" class="scale-chip active" data-scale="auto">智能收敛 (推荐)</button>
+            <button type="button" class="scale-chip" data-scale="fine">精细微调 (±5%)</button>
+            <button type="button" class="scale-chip" data-scale="wide">大幅跨越 (±25%)</button>
+          </div>
+          <div class="sub-btns">
+            <button type="button" id="retestSameBtn" class="btn-text">没试准？原灵敏度重测一次</button>
+            <button type="button" id="earlyFinishBtn" class="btn-text hidden">已测多轮，直接看区间分析报告 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STEP 4: 最终个人灵敏度 & 多轮数据分析推荐区间 ==================== -->
+    <section id="step-4" class="step-screen" aria-labelledby="step4Title">
+      <div class="step-card step4-card">
+        <div class="result-top-head">
+          <div>
+            <div class="step-tag accent-green">CALIBRATION COMPLETE · 多轮测试与数据分析报告</div>
+            <h2 id="step4Title">已找到适合你的 <span id="resGameTitle">Valorant</span> 灵敏度</h2>
+          </div>
+          <div class="conf-pill" id="resConfidenceBadge">基于 4 轮实测 · 置信度 88%</div>
+        </div>
+
+        <!-- 黄金中心值 + 推荐值区间 双核展示 -->
+        <div class="final-showcase-grid">
+          <div class="final-primary-box">
+            <span class="fp-label">最适合你的中心灵敏度</span>
+            <div class="fp-huge mono" id="resOptimalSens">0.365</div>
+            <div class="fp-meta">
+              <span>DPI <strong id="resDpiVal" class="mono">800</strong></span>
+              <span>·</span>
+              <span>eDPI <strong id="resEdpiVal" class="mono">292</strong></span>
+              <span>·</span>
+              <span>360°转向 <strong id="resCmVal" class="mono accent-cyan">44.7 cm</strong></span>
+            </div>
+            <div class="fp-actions">
+              <button type="button" id="copyOptimalBtn" class="btn-primary-sm">复制最佳灵敏度</button>
+              <button type="button" id="practiceOptimalBtn" class="btn-outline-sm">去 3D 靶场自由验证</button>
+            </div>
+          </div>
+
+          <div class="final-interval-box">
+            <span class="fp-label">多次测试数据分析 · 推荐灵敏度区间</span>
+            <div class="fi-range mono">
+              <span id="resRangeMin">0.348</span>
+              <span class="fi-tilde">~</span>
+              <span id="resRangeMax">0.382</span>
+            </div>
+            <p class="fi-explain" id="resRangeExplain">
+              综合你多轮测试的命中率、爆头率与过冲/欠冲回归计算得出。日常状态波动时在此区间内微调，肌肉记忆完全相通：
+            </p>
+            <div class="fi-tiers">
+              <div class="fi-tier">
+                <span>🎯 追求远距架点稳爆头</span>
+                <strong id="resTierLow" class="mono">0.348 – 0.360</strong>
+              </div>
+              <div class="fi-tier">
+                <span>🚀 追求灵活转身与跟枪</span>
+                <strong id="resTierHigh" class="mono">0.370 – 0.382</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 寻敏轨迹与表现回归可视化 -->
+        <div class="final-chart-panel">
+          <div class="fcp-head">
+            <h3>你的多轮调敏轨迹与手感甜点区间</h3>
+            <span class="muted">青色色带为数据分析锁定的推荐灵敏度区间</span>
+          </div>
+          <canvas id="journeyChartCanvas" width="860" height="210" class="resp-canvas"></canvas>
+          <div id="finalRoundChips" class="round-history-chips"></div>
+        </div>
+
+        <!-- 折叠清爽的跨游戏换算 -->
+        <details class="cross-game-details">
+          <summary>查看其他主流 FPS 游戏的同款手感换算值 (CS2 / Apex / OW2 等)</summary>
+          <div id="crossGameCards" class="cross-cards-grid"></div>
+        </details>
+
+        <div class="result-bottom-bar">
+          <button type="button" id="continueRefineBtn" class="btn-ghost-sm">还想继续微调一轮</button>
+          <button type="button" id="restartAllBtn" class="btn-ghost-sm">重新从第一步开始</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="three.min.js"></script>
+  <script src="games.js"></script>
+  <script src="analytics.js"></script>
+  <script src="aim-arena.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
