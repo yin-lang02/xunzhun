@@ -36,6 +36,7 @@
     brandHomeBtn: document.getElementById('brandHomeBtn'),
     wizardStepsBar: document.getElementById('wizardStepsBar'),
     topMetaText: document.getElementById('topMetaText'),
+    themeToggleBtn: document.getElementById('themeToggleBtn'),
     topExitFsBtn: document.getElementById('topExitFsBtn'),
 
     // Step 1
@@ -634,12 +635,12 @@
     ctx.stroke();
     ctx.restore();
 
-    // Y 轴刻度标注
+    // Y 轴刻度标注 (自适应浅色/暗夜主题高对比文字)
+    const isDark = document.body.classList.contains('theme-dark');
     ctx.font = '11px JetBrains Mono, monospace';
-    ctx.fillStyle = '#64748b';
     [minV, rec.optimal, maxV].forEach((v, i) => {
       const y = toY(v);
-      ctx.fillStyle = i === 1 ? '#10b981' : '#64748b';
+      ctx.fillStyle = i === 1 ? '#059669' : (isDark ? '#94a3b8' : '#64748b');
       ctx.fillText(formatSens(v, gameId), 8, y + 4);
     });
 
@@ -652,7 +653,7 @@
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       });
-      ctx.strokeStyle = '#00f0ff';
+      ctx.strokeStyle = isDark ? '#38bdf8' : '#0284c7';
       ctx.lineWidth = 2.5;
       ctx.stroke();
     }
@@ -662,23 +663,23 @@
       const x = toX(i);
       const y = toY(r.sens);
       const col = r.userChoice === 'perfect'
-        ? '#10b981'
-        : (r.userChoice === 'decrease' ? '#ff4655' : '#f59e0b');
+        ? '#059669'
+        : (r.userChoice === 'decrease' ? '#ff4655' : '#d97706');
 
       ctx.save();
       ctx.fillStyle = col;
       ctx.shadowColor = col;
-      ctx.shadowBlur = 10;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
       ctx.arc(x, y, 6, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '11px JetBrains Mono, monospace';
+      ctx.fillStyle = isDark ? '#e2e8f0' : '#0f172a';
+      ctx.font = '600 11px JetBrains Mono, monospace';
       ctx.textAlign = 'center';
       ctx.fillText(formatSens(r.sens, gameId), x, y - 11);
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = isDark ? '#94a3b8' : '#64748b';
       ctx.fillText(`第${r.round}轮`, x, h - 10);
     });
     ctx.textAlign = 'left';
@@ -692,6 +693,24 @@
       recomputeModerateStartSens();
       goToStep(1);
     });
+
+    // 明亮 / 暗夜主题一键切换（默认明亮战术灰白主题）
+    const applyTheme = (isDark) => {
+      document.body.classList.toggle('theme-dark', isDark);
+      if (el.themeToggleBtn) {
+        el.themeToggleBtn.textContent = isDark ? '☀️ 明亮' : '🌙 暗夜';
+      }
+      if (state.step === 4) renderStep4FinalReport();
+    };
+    applyTheme(localStorage.getItem('xunzhun_theme') === 'dark');
+
+    if (el.themeToggleBtn) {
+      el.themeToggleBtn.addEventListener('click', () => {
+        const nextDark = !document.body.classList.contains('theme-dark');
+        localStorage.setItem('xunzhun_theme', nextDark ? 'dark' : 'light');
+        applyTheme(nextDark);
+      });
+    }
 
     // Step 1: 游戏选择
     el.gamePills.addEventListener('click', (e) => {

@@ -134,10 +134,10 @@ class AimArena {
     this.renderer.outputEncoding = THREE.sRGBEncoding;
     this.renderer.autoClear = false;
 
-    // 主世界场景
+    // 主世界场景：明亮战术训练馆 (高对比极昼灰白光影，让红色靶心与假人轮廓一目了然)
     this.worldScene = new THREE.Scene();
-    this.worldScene.background = new THREE.Color(0x0b1018);
-    this.worldScene.fog = new THREE.FogExp2(0x0b1018, 0.016);
+    this.worldScene.background = new THREE.Color(0xdbe6f2);
+    this.worldScene.fog = new THREE.FogExp2(0xdbe6f2, 0.011);
 
     this.worldCamera = new THREE.PerspectiveCamera(70, 2, 0.1, 120);
     this.worldCamera.rotation.order = 'YXZ';
@@ -154,13 +154,13 @@ class AimArena {
   }
 
   buildLighting() {
-    // 场馆环境光 + 半球天空地光
-    const hemi = new THREE.HemisphereLight(0x9ec5ff, 0x1c222e, 0.68);
+    // 明亮日光级半球环境光
+    const hemi = new THREE.HemisphereLight(0xffffff, 0x94a3b8, 1.05);
     this.worldScene.add(hemi);
 
-    // 主顶棚战术投光灯 (带阴影)
-    const dirLight = new THREE.DirectionalLight(0xf8fafc, 0.92);
-    dirLight.position.set(6, 14, 4);
+    // 主顶棚自然投光灯 (带柔和阴影)
+    const dirLight = new THREE.DirectionalLight(0xfffef8, 1.15);
+    dirLight.position.set(6, 15, 5);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 1024;
     dirLight.shadow.mapSize.height = 1024;
@@ -172,23 +172,19 @@ class AimArena {
     dirLight.shadow.camera.bottom = -30;
     this.worldScene.add(dirLight);
 
-    // 远端青色冷光与近端战术暖光点缀
-    const cyanBackLight = new THREE.PointLight(0x00f0ff, 0.75, 28);
-    cyanBackLight.position.set(0, 5.5, -22);
-    this.worldScene.add(cyanBackLight);
-
-    const redSideLight = new THREE.PointLight(0xff4655, 0.45, 22);
-    redSideLight.position.set(-10, 4, -10);
-    this.worldScene.add(redSideLight);
+    // 远端补光，让远距假人头部同样清晰锐利
+    const backFillLight = new THREE.PointLight(0xe0f2fe, 0.65, 32);
+    backFillLight.position.set(0, 6.2, -21);
+    this.worldScene.add(backFillLight);
 
     // 枪口火光动态点光源
     this.worldMuzzleLight = new THREE.PointLight(0xffb74d, 0, 9);
     this.worldScene.add(this.worldMuzzleLight);
 
-    // 持枪视角灯光
-    const vHemi = new THREE.HemisphereLight(0xdbeafe, 0x1e293b, 0.95);
+    // 持枪视角明亮补光
+    const vHemi = new THREE.HemisphereLight(0xffffff, 0x64748b, 1.15);
     this.viewScene.add(vHemi);
-    const vDir = new THREE.DirectionalLight(0xffffff, 0.9);
+    const vDir = new THREE.DirectionalLight(0xffffff, 1.0);
     vDir.position.set(1.5, 3, 2);
     this.viewScene.add(vDir);
     this.viewMuzzleLight = new THREE.PointLight(0xffaa33, 0, 3);
@@ -201,12 +197,12 @@ class AimArena {
     c.height = 1024;
     const ctx = c.getContext('2d');
 
-    // 深灰战术防滑地面基底
-    ctx.fillStyle = '#151c27';
+    // 明亮浅灰战术训练馆地面基底
+    ctx.fillStyle = '#e2e8f0';
     ctx.fillRect(0, 0, 1024, 1024);
 
-    // 细网格砖缝
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.055)';
+    // 细腻建筑砖缝
+    ctx.strokeStyle = 'rgba(15, 23, 42, 0.08)';
     ctx.lineWidth = 2;
     const step = 64;
     for (let i = 0; i <= 1024; i += step) {
@@ -220,15 +216,15 @@ class AimArena {
       ctx.stroke();
     }
 
-    // 中轴引导线与射击道分界线
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.28)';
+    // 战术蓝中轴引导线与珊瑚红边界线
+    ctx.strokeStyle = 'rgba(2, 132, 199, 0.45)';
     ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(512, 0);
     ctx.lineTo(512, 1024);
     ctx.stroke();
 
-    ctx.strokeStyle = 'rgba(255, 70, 85, 0.24)';
+    ctx.strokeStyle = 'rgba(255, 70, 85, 0.34)';
     ctx.lineWidth = 3;
     [220, 804].forEach((x) => {
       ctx.beginPath();
@@ -250,12 +246,12 @@ class AimArena {
     c.width = 512;
     c.height = 512;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#121822';
+    ctx.fillStyle = '#d3dde8';
     ctx.fillRect(0, 0, 512, 512);
 
-    // 工业装甲墙板接缝
-    ctx.strokeStyle = '#1f293b';
-    ctx.lineWidth = 4;
+    // 清爽工业墙板拼缝
+    ctx.strokeStyle = '#bac7d6';
+    ctx.lineWidth = 3;
     for (let y = 0; y <= 512; y += 128) {
       ctx.beginPath();
       ctx.moveTo(0, y);
@@ -269,8 +265,8 @@ class AimArena {
       ctx.stroke();
     }
 
-    // 战术警戒斜纹腰线
-    ctx.fillStyle = 'rgba(0, 240, 255, 0.12)';
+    // 战术天蓝装饰腰线
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.22)';
     ctx.fillRect(0, 246, 512, 10);
 
     const tex = new THREE.CanvasTexture(c);
@@ -287,16 +283,16 @@ class AimArena {
     const ctx = c.getContext('2d');
     ctx.clearRect(0, 0, 512, 64);
 
-    ctx.fillStyle = 'rgba(0, 240, 255, 0.16)';
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.24)';
     ctx.fillRect(0, 28, 512, 6);
 
-    ctx.fillStyle = '#0b111a';
+    ctx.fillStyle = '#0f172a';
     ctx.fillRect(196, 10, 120, 44);
-    ctx.strokeStyle = 'rgba(0, 240, 255, 0.65)';
+    ctx.strokeStyle = '#0ea5e9';
     ctx.lineWidth = 2;
     ctx.strokeRect(196, 10, 120, 44);
 
-    ctx.fillStyle = '#00f0ff';
+    ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 24px JetBrains Mono, monospace';
     ctx.textAlign = 'center';
     ctx.fillText(label, 256, 40);
@@ -360,8 +356,8 @@ class AimArena {
     this.worldScene.add(backWall);
     this.envMeshes.push(backWall);
 
-    // 远端背墙战术吸音靶板 + 发光爆头水平基准线 (高 1.62m，帮助玩家建立肌肉记忆爆头线参照!)
-    const backBoardMat = new THREE.MeshStandardMaterial({ color: 0x192231, roughness: 0.8 });
+    // 远端背墙浅灰吸音靶板 + 高对比红色爆头水平基准线 (高 1.62m)
+    const backBoardMat = new THREE.MeshStandardMaterial({ color: 0xbac7d6, roughness: 0.78 });
     const backBoard = new THREE.Mesh(new THREE.BoxGeometry(20, 4.2, 0.25), backBoardMat);
     backBoard.position.set(0, 2.4, -30.5);
     backBoard.receiveShadow = true;
@@ -369,27 +365,27 @@ class AimArena {
     this.envMeshes.push(backBoard);
 
     const headshotRefLine = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 0.05, 0.28),
+      new THREE.BoxGeometry(20, 0.055, 0.28),
       new THREE.MeshBasicMaterial({ color: 0xff4655 })
     );
     headshotRefLine.position.set(0, 1.62, -30.48);
     this.worldScene.add(headshotRefLine);
 
-    // 顶棚钢架横梁与发光 LED 灯带
-    const beamMat = new THREE.MeshStandardMaterial({ color: 0x0f141d, metalness: 0.5, roughness: 0.5 });
-    const ledMat = new THREE.MeshBasicMaterial({ color: 0x9beeff });
+    // 顶棚明亮灰钢架与日光 LED 灯带
+    const beamMat = new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.3, roughness: 0.55 });
+    const ledMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     for (let z = -2; z >= -28; z -= 6.5) {
       const beam = new THREE.Mesh(new THREE.BoxGeometry(28, 0.45, 0.55), beamMat);
       beam.position.set(0, 8.4, z);
       this.worldScene.add(beam);
 
-      const led = new THREE.Mesh(new THREE.BoxGeometry(14, 0.08, 0.18), ledMat);
+      const led = new THREE.Mesh(new THREE.BoxGeometry(14, 0.08, 0.22), ledMat);
       led.position.set(0, 8.14, z);
       this.worldScene.add(led);
     }
 
-    // 3. 玩家射击台半高护栏 (z = -1.4m)
-    const boothMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.45, metalness: 0.35 });
+    // 3. 玩家射击台护栏 (冷灰钛金质感)
+    const boothMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.48, metalness: 0.25 });
     const boothCounter = new THREE.Mesh(new THREE.BoxGeometry(13, 0.92, 0.55), boothMat);
     boothCounter.position.set(0, 0.46, -1.4);
     boothCounter.castShadow = true;
@@ -398,15 +394,15 @@ class AimArena {
     this.envMeshes.push(boothCounter);
 
     const boothTrim = new THREE.Mesh(
-      new THREE.BoxGeometry(13.04, 0.04, 0.58),
-      new THREE.MeshBasicMaterial({ color: 0x00f0ff })
+      new THREE.BoxGeometry(13.04, 0.045, 0.58),
+      new THREE.MeshBasicMaterial({ color: 0x0ea5e9 })
     );
     boothTrim.position.set(0, 0.93, -1.4);
     this.worldScene.add(boothTrim);
 
-    // 4. 场内 3D 战术掩体箱与高低差高台 (营造真实 FPS 空间视差与高低位架枪体验)
-    const crateMat = new THREE.MeshStandardMaterial({ color: 0x243247, roughness: 0.55, metalness: 0.25 });
-    const accentMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.3 });
+    // 4. 场内 3D 战术掩体箱与高低差高台 (清爽灰蓝建材，衬托高对比假人)
+    const crateMat = new THREE.MeshStandardMaterial({ color: 0x8da0b5, roughness: 0.6, metalness: 0.15 });
+    const accentMat = new THREE.MeshStandardMaterial({ color: 0x7a8fa6, roughness: 0.55, metalness: 0.18 });
 
     const props = [
       // 左侧中距离掩体箱 (半身掩体效果)
